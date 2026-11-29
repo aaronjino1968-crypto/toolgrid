@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ToolGrid - All Features</title>
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ToolGrid">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/4712/4712009.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--accent:#fff}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#000;color:#fff;display:flex;height:100vh;overflow:hidden}
+body[data-theme="blue"]{--accent:#2b6cff} body[data-theme="pink"]{--accent:#ff2d95} body[data-theme="green"]{--accent:#00ff88} body[data-theme="purple"]{--accent:#a855f7} body[data-theme="orange"]{--accent:#ff6b00}
+#splash{position:fixed;inset:0;background:#000;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:splashOut .6s ease 1.4s forwards}
+#splash .sLogo{font-size:70px;animation:zoomIn .8s cubic-bezier(.2,1.5,.4,1) forwards}
+#splash .sText{font-size:22px;font-weight:800;letter-spacing:2px;margin-top:12px;animation:fadeUp .8s .3s both}
+#splash .sSub{font-size:12px;color:#888;margin-top:6px;animation:fadeUp .8s .5s both}
+@keyframes zoomIn{0%{transform:scale(0) rotate(-20deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes fadeUp{0%{transform:translateY(15px);opacity:0}100%{transform:translateY(0);opacity:1}}
+@keyframes splashOut{to{opacity:0;visibility:hidden}}
+#sidebar{width:320px;background:#171717;border-right:1px solid #222;display:flex;flex-direction:column;padding:22px 18px 16px;flex-shrink:0;z-index:99;overflow-y:auto;will-change:transform;contain:content}
+#sidebar::-webkit-scrollbar{width:4px}#sidebar::-webkit-scrollbar-thumb{background:#333;border-radius:10px}
+.sideTop{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 18px}
+.sideTop .logo{font-size:22px;font-weight:700;display:flex;align-items:center;gap:8px}
+.sideTop .logo span{width:34px;height:34px;background:#fff;color:#000;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px}
+.iconCircle{width:42px;height:42px;border-radius:50%;background:#1c1c1c;border:1px solid #2a2a2a;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#newBtn{width:100%;padding:13px;border:none;border-radius:14px;background:#fff;color:#000;font-weight:700;font-size:14px;cursor:pointer;margin:4px 0 8px}
+#featBtn{width:100%;padding:13px;border:none;border-radius:14px;background:linear-gradient(90deg,#ff2d95,#a855f7,#2b6cff);color:#fff;font-weight:800;font-size:14px;cursor:pointer;margin:0 0 12px}
+#search{width:100%;margin:0 0 24px;padding:15px 16px;border-radius:12px;border:1px solid #222;background:#1e1e1e;color:#fff;outline:none;font-size:15px}
+.menuList{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.menuItem{display:flex;align-items:center;gap:16px;padding:16px 12px;border-radius:12px;cursor:pointer;font-size:17px;font-weight:500;margin-bottom:6px}
+.menuItem:active{background:#222}
+.menuItem span{font-size:22px;width:28px;text-align:center}
+.divider{height:1px;background:#2a2a2a;margin:22px 6px}
+#history{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:22px;min-height:80px;padding:8px 6px 16px;contain:content}
+.hist{padding:20px 14px;border-radius:12px;cursor:pointer;font-size:16px;display:flex;justify-content:space-between;align-items:center;animation:fadeUp .3s both;line-height:1.4;margin-bottom:4px}
+.hist:hover{background:#222}.hist.active{background:#222}
+.hist span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.seeAll{font-size:15px;color:#888;padding:10px 12px;cursor:pointer}
+.sideBottom{display:flex;align-items:center;justify-content:space-between;padding:12px 4px 4px;border-top:1px solid #222;margin-top:10px}
+.chatBtn{background:#2b6cff;color:#fff;border:none;padding:12px 22px;border-radius:28px;font-weight:700;font-size:15px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.profileCircle{width:44px;height:44px;border-radius:50%;background:#1abc9c;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;border:2px solid #2a2a2a}
+.setTitle{font-size:11px;letter-spacing:1.5px;color:#888;margin:18px 0 10px;font-weight:700}
+.setBox{background:linear-gradient(145deg,#1a1a1a,#141414);border:1px solid #232323;border-radius:18px;padding:18px;margin-bottom:18px}
+.setBox b{font-size:14px}
+.setBox label{font-size:12px;color:#aaa;display:block;margin-top:12px}
+.setBox input,.setBox select,.setBox textarea{width:100%;margin-top:5px;padding:11px;border-radius:12px;border:1px solid #262626;background:#0a0a0a;color:#fff;outline:none;font-family:inherit;font-size:14px}
+.saveBtn{width:100%;margin-top:10px;padding:11px;border:none;border-radius:12px;background:#fff;color:#000;font-weight:700;cursor:pointer}
+.smallBtn{width:100%;padding:11px;border-radius:11px;border:1px solid #262626;background:#0a0a0a;color:#fff;cursor:pointer;margin-top:8px;font-size:13px}
+#keyStatus{font-size:11px;margin-top:6px}
+.aboutCard{background:linear-gradient(135deg,#1e1e1e,#0f0f0f);border:1px solid #2a2a2a;border-radius:18px;padding:16px;text-align:center}
+.aboutCard .aLogo{font-size:38px}.aboutCard h3{margin:8px 0 4px;font-size:18px}.aboutCard p{font-size:12px;color:#888;line-height:1.6}
+.aboutRow{display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid #222}.aboutRow:last-child{border:none}
+#main{flex:1;display:flex;flex-direction:column;min-width:0;background:#000}
+#topbar{display:flex;align-items:center;gap:10px;padding:16px 18px}
+#menuBtn{background:#1c1c1c;color:#fff;border:none;width:44px;height:44px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.topSpacer{flex:1}
+.topBtn{background:#1c1c1c;color:#fff;border:1px solid #2a2a2a;padding:10px 14px;border-radius:20px;font-size:13px;cursor:pointer}
+.topProfile{width:44px;height:44px;border-radius:50%;background:#1c1c1c;border:none;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#chat{flex:1;overflow-y:auto;padding:24px 18px;max-width:760px;width:100%;margin:0 auto}
+.row{display:flex;gap:10px;margin:22px 0}.row.user{justify-content:flex-end}
+.bubble{max-width:92%;padding:20px 20px;border-radius:20px;font-size:18px;line-height:1.9;font-weight:500;white-space:pre-wrap;word-wrap:break-word;background:#1a1a1a}
+.row.user .bubble{background:#2a2a2a}
+.bubble img{max-width:100%;border-radius:12px;margin-top:8px;display:block}
+.genImg{width:100%;max-width:480px;border-radius:14px}
+.meta{font-size:12px;color:#888;margin-top:8px}
+.actions{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.actions button{background:#1a1a1a;color:#aaa;border:1px solid #222;padding:7px 12px;border-radius:20px;font-size:12px;cursor:pointer}
+.typing{display:flex;gap:4px}.typing i{width:6px;height:6px;background:#fff;border-radius:50%;animation:b 1s infinite}
+@keyframes b{0%,100%{opacity:.3}50%{opacity:1}}
+.homeEmpty{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px}
+.homeEmpty .bigLogo{font-size:60px}.homeEmpty .bigText{font-size:22px;font-weight:700;margin-top:12px}.homeEmpty .bigSub{font-size:13px;color:#888;margin-top:6px;line-height:1.6}
+.motivationBox{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:16px;padding:14px;margin-top:16px;max-width:420px;font-size:14px;line-height:1.6}
+#box{padding:12px 18px 26px;max-width:760px;width:100%;margin:0 auto}
+#preview{margin-bottom:8px;display:none;position:relative;width:90px}
+#preview img{width:90px;height:90px;object-fit:cover;border-radius:12px}
+#preview button{position:absolute;top:-6px;right:-6px;background:#ff0055;color:#fff;border:none;border-radius:50%;width:20px;height:20px;cursor:pointer}
+.inputBox{background:#1c1c1c;border-radius:28px;padding:16px 14px}
+.inputRow{display:flex;align-items:center;gap:8px}
+.iconBtn{width:36px;height:36px;border-radius:50%;background:transparent;border:none;color:#fff;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.inputRow input{flex:1;background:transparent;border:none;outline:none;color:#fff;font-size:18px;font-family:inherit}
+.sendBtn{width:38px;height:38px;border-radius:50%;background:#fff;color:#000;border:none;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 18px;border-radius:20px;font-weight:700;display:none;z-index:9999;font-size:13px;max-width:90%;text-align:center}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);display:none;z-index:90}
+#featModal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:999;display:none;overflow-y:auto;padding:20px 16px 40px}
+#featModal.show{display:block}
+.featHead{display:flex;justify-content:space-between;align-items:center;max-width:720px;margin:0 auto 16px}
+.featHead h2{font-size:22px}
+.featClose{width:40px;height:40px;border-radius:50%;background:#222;border:none;color:#fff;font-size:20px;cursor:pointer}
+.featGrid{max-width:720px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.featCard{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:18px;padding:22px 18px;cursor:pointer}
+.featCard:active{transform:scale(.97)}
+.featCard .fIcon{font-size:30px}.featCard b{display:block;margin:8px 0 4px;font-size:15px}.featCard p{font-size:12px;color:#888;line-height:1.5}
+.featWide{grid-column:span 2}
+#pinLock{position:fixed;inset:0;background:#000;z-index:100000;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+#pinLock.show{display:flex}
+#pinLock input{padding:14px;border-radius:14px;border:1px solid #333;background:#1a1a1a;color:#fff;font-size:20px;text-align:center;margin:16px 0;width:200px;outline:none}
+.pinBtn{padding:13px 30px;border:none;border-radius:14px;background:#fff;color:#000;font-weight:800;cursor:pointer}
+@media(max-width:760px){#sidebar{position:fixed;left:-100%;top:0;bottom:0;width:88%;max-width:340px;transition:.35s;box-shadow:20px 0 60px rgba(0,0,0,.7);border-right:none;border-radius:0 20px 20px 0}#sidebar.open{left:0}#overlay.show{display:block}.featGrid{grid-template-columns:1fr 1fr}.featWide{grid-column:span 2}}
+</style>
+</head>
+<body>
+<div id="splash"><div class="sLogo">⚡</div><div class="sText">ToolGrid</div><div class="sSub">All Features • Made in Kerala • Made by Aaron</div></div>
+<div id="pinLock"><div style="font-size:60px">🔒</div><h2 style="margin-top:12px">ToolGrid Locked</h2><p style="color:#888;font-size:13px;margin-top:6px">Enter your PIN to unlock</p><input id="pinInput" type="password" inputmode="numeric" placeholder="••••" maxlength="6"><button class="pinBtn" onclick="unlockApp()">Unlock 🔓</button><p style="font-size:11px;color:#666;margin-top:12px">Forgot? Clear site data to reset</p></div>
+<div id="sidebar">
+<div class="sideTop"><div class="logo"><span>⚡</span> ToolGrid</div><button class="iconCircle" onclick="document.getElementById('search').focus()">🔍</button></div>
+<button id="newBtn" onclick="newChat()">+ New Chat</button>
+<button id="featBtn" onclick="openFeatures()">✨ ALL FEATURES - Tap Here!</button>
+<input id="search" placeholder="Search chats..." oninput="renderHistory()">
+<div class="menuList">
+<div class="menuItem" onclick="setCategory('image');showToast('Image Mode ON')"><span>🖼️</span> Images</div>
+<div class="menuItem" onclick="openFeatures()"><span>📚</span> Library / Notes / To-Do</div>
+<div class="menuItem" onclick="openFeatures()"><span>⚙️</span> Customize / Theme</div>
+<div class="menuItem" onclick="openFeatures()"><span>📁</span> Projects / Money</div>
+<div class="menuItem" onclick="openFeatures()"><span>💻</span> Tools / QR / Password</div>
+<div class="menuItem" onclick="openFeatures()"><span>🧩</span> Explore - Games / Fun</div>
+</div>
+<div class="divider"></div>
+<div id="history"></div>
+<div class="seeAll" onclick="showToast('All chats shown!')">See all...</div>
+<div class="setTitle">🎨 THEME COLOUR</div>
+<div style="display:flex;gap:8px;margin-bottom:12px"><button onclick="setTheme('blue')" style="width:38px;height:38px;border-radius:50%;background:#2b6cff;border:2px solid #fff;cursor:pointer"></button><button onclick="setTheme('pink')" style="width:38px;height:38px;border-radius:50%;background:#ff2d95;border:2px solid #fff;cursor:pointer"></button><button onclick="setTheme('green')" style="width:38px;height:38px;border-radius:50%;background:#00ff88;border:2px solid #fff;cursor:pointer"></button><button onclick="setTheme('purple')" style="width:38px;height:38px;border-radius:50%;background:#a855f7;border:2px solid #fff;cursor:pointer"></button><button onclick="setTheme('orange')" style="width:38px;height:38px;border-radius:50%;background:#ff6b00;border:2px solid #fff;cursor:pointer"></button><button onclick="setTheme('default')" style="width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid #fff;cursor:pointer"></button></div>
+<div class="setTitle">⚙️ SETTINGS</div>
+<div class="setBox"><b>🎯 Category</b><select id="catSelect" onchange="setCategory(this.value)"><option value="auto">✨ Auto - AI Decides</option><option value="chat">💬 General Chat</option><option value="song">🎵 Song Writer</option><option value="image">🎨 Image Generator</option><option value="code">💻 Coding Expert</option><option value="study">📚 Study Teacher</option><option value="business">💼 Business Coach</option><option value="writing">✍️ Writing / Captions</option><option value="love">❤️ Love Guru</option><option value="plan">🧠 Planning / Trip / Timetable</option><option value="fun">🔥 Fun - Roast / Jokes</option><option value="daily">📱 Daily Help</option></select></div>
+<div class="setBox"><b>✨ AI Personality</b><select id="aiMode" onchange="setAIMode(this.value)"><option value="best">🏆 Best - Smart & Helpful</option><option value="funny">😂 Funny</option><option value="romantic">❤️ Romantic</option><option value="motivation">🔥 Motivational Coach</option><option value="study">📚 Teacher Style</option><option value="coding">💻 Coder Style</option><option value="business">💼 Business Style</option><option value="friend">🤝 Best Friend</option><option value="love">💌 Love Guru</option></select></div>
+<div class="setBox"><b>🌐 Language - Auto Detect</b><p style="font-size:12px;color:#00ff88;margin-top:6px;line-height:1.6">✅ Auto ON - AI detects Malayalam, Manglish, English, Hindi automatically!</p></div>
+<div class="setBox"><b>🔒 PIN Lock</b><p style="font-size:12px;color:#888;margin-top:4px">Lock app with 4-digit PIN. Leave empty to remove.</p><input id="pinSet" type="password" placeholder="Set PIN e.g. 1234" maxlength="6"><button class="saveBtn" onclick="setPin()">Set / Remove PIN</button></div>
+<div class="setBox"><b>👤 My Detailed Profile</b>
+<label>Your Name</label><input id="pName" placeholder="Mithila" onchange="saveProfile()">
+<label>Age</label><input id="pAge" type="number" placeholder="e.g. 18" onchange="saveProfile()">
+<label>City / Place</label><input id="pCity" placeholder="Mannarkkad, Kerala" onchange="saveProfile()">
+<label>Gender</label><select id="pGender" onchange="saveProfile()"><option value="">Select</option><option value="Boy">Boy</option><option value="Girl">Girl</option><option value="Prefer not to say">Prefer not to say</option></select>
+<label>Your Goal</label><select id="pGoal" onchange="saveProfile()"><option value="">Select Goal</option><option value="Student">📚 Student</option><option value="Singer / Music Lover">🎵 Singer / Music Lover</option><option value="Content Creator">📸 Content Creator</option><option value="Business / Shop">💼 Business / Shop</option><option value="Job Seeker">💻 Job Seeker</option><option value="Coder">💻 Coder</option><option value="Just for Fun">😎 Just for Fun</option></select>
+<label>Interests</label><input id="pInterests" placeholder="Songs, Cricket, Coding" onchange="saveProfile()">
+<label>Language Style</label><select id="pLangStyle" onchange="saveProfile()"><option value="Auto">Auto - Same as I type</option><option value="Manglish">Manglish</option><option value="Malayalam">Malayalam</option><option value="English">English</option><option value="Hindi / Hinglish">Hindi / Hinglish</option><option value="Mix Malayalam + English">Mix Malayalam + English</option></select>
+<label>About You</label><textarea id="pAbout" rows="3" placeholder="I love songs, I am shy..." onchange="saveProfile()"></textarea>
+<label>🧠 What AI Should Remember</label><textarea id="pMemory" rows="2" placeholder="I like sad songs..." onchange="saveProfile()"></textarea>
+<button class="saveBtn" onclick="saveProfile(true)">💾 Save Profile</button>
+</div>
+<div class="setBox"><b>🔑 Groq Key (Free)</b><p style="font-size:12px;color:#888;margin-top:4px">console.groq.com > API Keys</p><input id="apiKey" type="password" placeholder="gsk_..." style="width:100%;padding:11px;border-radius:12px;border:1px solid #262626;background:#0a0a0a;color:#fff;outline:none;margin-top:8px"><button class="saveBtn" onclick="saveKey()">Save & Activate</button><p id="keyStatus">❌ No Key</p></div>
+<div class="setBox"><b>💾 Data</b><button class="smallBtn" onclick="exportAll()">⬇️ Export All Chats</button><button class="smallBtn" onclick="downloadChatPDF()">📄 Chat to PDF</button><button class="smallBtn" onclick="shareChatImage()">📤 Share Chat as Image</button><button class="smallBtn" onclick="clearAllChats()" style="color:#ff7777">🗑️ Clear All Chats</button></div>
+<div class="setTitle">ℹ️ ABOUT</div>
+<div class="aboutCard"><div class="aLogo">⚡</div><h3>ToolGrid Super AI</h3><p>All Features - Songs, Code, Study, Business, Images, Games, Tools - 100% Free. No Ads.</p><div style="margin-top:12px;text-align:left"><div class="aboutRow"><span>Version</span><b>v3.1 - FAST Edition</b></div><div class="aboutRow"><span>Developer</span><b>Made by Aaron</b></div><div class="aboutRow"><span>Made In</span><b>Kerala ❤️</b></div><div class="aboutRow"><span>Contact</span><b>aaronjino2018@gmail.com</b></div><div class="aboutRow"><span>AI Engine</span><b>Groq + Pollinations</b></div></div><button class="smallBtn" onclick="rateApp()">⭐ Rate App</button><button class="smallBtn" onclick="reportBug()">🐛 Report Bug</button><button class="smallBtn" onclick="contactAaron()">📩 Contact Aaron</button><button class="smallBtn" onclick="shareApp()">📤 Share App</button><p style="margin-top:10px;font-size:10px;color:#666">Made in Kerala • Made by Aaron • © 2026 ToolGrid</p></div>
+<div class="sideBottom"><button class="chatBtn" onclick="newChat()">✎ Chat</button><div class="profileCircle" id="profileCircle" onclick="toggleSidebar()">AJ</div></div>
+<div style="height:10px"></div>
+</div>
+
+  <div id="main">
+<div id="topbar"><button id="menuBtn" onclick="toggleSidebar()">☰</button><button class="topBtn" onclick="openFeatures()">✨ Features</button><button class="topBtn" onclick="showWeather()">🌦️ Weather</button><button class="topBtn" onclick="dailyMotivation(true)">🔔 Motivation</button><div class="topSpacer"></div><button class="topProfile" onclick="toggleSidebar()">◯</button></div>
+<div id="chat"></div>
+<div id="box"><div id="preview"><img id="previewImg"><button onclick="clearImage()">×</button></div><div class="inputBox"><input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleImage(this)"><div class="inputRow"><button class="iconBtn" onclick="document.getElementById('fileInput').click()">+</button><input id="input2" placeholder="Ask anything - Song, Image, Homework, Translate..." onkeydown="handleKey2(event)"><button class="sendBtn" onclick="sendFromInput2()">➤</button></div></div></div>
+</div>
+<div id="featModal"><div class="featHead"><h2>✨ All Cool Features</h2><button class="featClose" onclick="closeFeatures()">×</button></div><div class="featGrid">
+<div class="featCard" onclick="featureHomework()"><div class="fIcon">📸</div><b>Scan Homework</b><p>Photo of question = Full answer + steps</p></div>
+<div class="featCard" onclick="featureImagePro()"><div class="fIcon">🖼️</div><b>Image PRO</b><p>Sticker, Poster, Logo, DP, Anime</p></div>
+<div class="featCard" onclick="featureSong()"><div class="fIcon">🎵</div><b>Song Writer PRO</b><p>Song with chords + strumming</p></div>
+<div class="featCard" onclick="featureGames()"><div class="fIcon">🎮</div><b>Games</b><p>Quiz, Riddles, Truth & Dare</p></div>
+<div class="featCard" onclick="featureRoast()"><div class="fIcon">🔥</div><b>Roast Mode</b><p>Funny roast for friends</p></div>
+<div class="featCard" onclick="featureLove()"><div class="fIcon">❤️</div><b>Love Calculator</b><p>Check crush % - Just for fun!</p></div>
+<div class="featCard" onclick="featureBirthday()"><div class="fIcon">🎂</div><b>Birthday Reminder</b><p>Save birthday + wish song</p></div>
+<div class="featCard" onclick="featureStatus()"><div class="fIcon">📱</div><b>Status / Caption Maker</b><p>10 captions in 1 click</p></div>
+<div class="featCard" onclick="featureNotes()"><div class="fIcon">📝</div><b>Notes + To-Do</b><p>Save notes & tasks inside app</p></div>
+<div class="featCard" onclick="featureMoney()"><div class="fIcon">💰</div><b>Money Tracker</b><p>Today spent? Add & see total</p></div>
+<div class="featCard" onclick="featureTranslate()"><div class="fIcon">🗣️</div><b>Translate</b><p>Malayalam <> English <> Hindi</p></div>
+<div class="featCard" onclick="featureDiary()"><div class="fIcon">🔐</div><b>Secret Diary</b><p>Write private diary, saved in phone</p></div>
+<div class="featCard" onclick="featureHoroscope()"><div class="fIcon">🔮</div><b>Horoscope</b><p>Today's lucky colour, number</p></div>
+<div class="featCard" onclick="featurePassword()"><div class="fIcon">🔑</div><b>Password Generator</b><p>Strong password in 1 click</p></div>
+<div class="featCard" onclick="featureQR()"><div class="fIcon">⬛</div><b>QR Maker</b><p>Text / Link to QR code</p></div>
+<div class="featCard" onclick="featureCalculator()"><div class="fIcon">🧮</div><b>Calculator</b><p>Quick maths inside chat</p></div>
+<div class="featCard featWide" onclick="showWeather()"><div class="fIcon">🌦️</div><b>Kerala Weather + News</b><p>Tap to see Mannarkkad weather live!</p></div>
+<div class="featCard featWide" onclick="dailyMotivation(true)"><div class="fIcon">🔔</div><b>Daily Motivation</b><p>New motivational quote every day!</p></div>
+</div></div>
+<div id="toast"></div><div id="overlay" onclick="closeSidebar()"></div>
+
+  <script>
+let API_KEY=localStorage.getItem("toolgrid_key")||"";
+let chats=JSON.parse(localStorage.getItem("toolgrid_chats")||"[]");
+let activeChatId=null; let input2=document.getElementById("input2"); let selectedImage=null;
+let aiMode=localStorage.getItem("toolgrid_aiMode")||"best";
+let category=localStorage.getItem("toolgrid_cat")||"auto";
+let profile=JSON.parse(localStorage.getItem("toolgrid_profile")||"{}");
+let notes=JSON.parse(localStorage.getItem("toolgrid_notes")||"[]");
+let todos=JSON.parse(localStorage.getItem("toolgrid_todos")||"[]");
+let expenses=JSON.parse(localStorage.getItem("toolgrid_money")||"[]");
+let birthdays=JSON.parse(localStorage.getItem("toolgrid_birthdays")||"[]");
+let diary=localStorage.getItem("toolgrid_diary")||"";
+let theme=localStorage.getItem("toolgrid_theme")||"default";
+let savedPin=localStorage.getItem("toolgrid_pin")||"";
+if(!profile.name) profile={name:"Mithila",age:"",city:"Mannarkkad, Kerala",gender:"",goal:"",interests:"",langStyle:"Auto",about:"",memory:""};
+document.getElementById("apiKey").value=API_KEY; document.getElementById("aiMode").value=aiMode; document.getElementById("catSelect").value=category; document.getElementById("pinSet").value=savedPin;
+setTheme(theme); loadProfileToUI(); updateKeyStatus(); updateProfileCircle();
+if(savedPin) document.getElementById("pinLock").classList.add("show");
+function unlockApp(){let v=document.getElementById("pinInput").value; if(v===savedPin){document.getElementById("pinLock").classList.remove("show"); showToast("Welcome back!");} else showToast("Wrong PIN!");}
+function setPin(){let v=document.getElementById("pinSet").value.trim(); localStorage.setItem("toolgrid_pin",v); savedPin=v; showToast(v?"🔒 PIN Set! Restart to test":"🔓 PIN Removed");}
+function setTheme(t){theme=t; localStorage.setItem("toolgrid_theme",t); document.body.setAttribute("data-theme",t==="default"?"":t); showToast("Theme: "+t);}
+function openFeatures(){document.getElementById("featModal").classList.add("show"); closeSidebar();}
+function closeFeatures(){document.getElementById("featModal").classList.remove("show");}
+function loadProfileToUI(){document.getElementById("pName").value=profile.name||"";document.getElementById("pAge").value=profile.age||"";document.getElementById("pCity").value=profile.city||"";document.getElementById("pGender").value=profile.gender||"";document.getElementById("pGoal").value=profile.goal||"";document.getElementById("pInterests").value=profile.interests||"";document.getElementById("pLangStyle").value=profile.langStyle||"Auto";document.getElementById("pAbout").value=profile.about||"";document.getElementById("pMemory").value=profile.memory||"";}
+let saveTimer=null;
+function saveProfile(showMsg){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{profile={name:document.getElementById("pName").value.trim()||"Mithila",age:document.getElementById("pAge").value.trim(),city:document.getElementById("pCity").value.trim(),gender:document.getElementById("pGender").value,goal:document.getElementById("pGoal").value,interests:document.getElementById("pInterests").value.trim(),langStyle:document.getElementById("pLangStyle").value,about:document.getElementById("pAbout").value.trim(),memory:document.getElementById("pMemory").value.trim()};localStorage.setItem("toolgrid_profile",JSON.stringify(profile));updateProfileCircle();if(showMsg)showToast("✅ Profile Saved!");},300);}
+function updateProfileCircle(){let n=(profile.name||"AJ").trim();let initials=n.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase()||"AJ";document.getElementById("profileCircle").textContent=initials;}
+function getProfileText(){let p=profile;let t=`User: Name=${p.name}`;if(p.age)t+=`, Age=${p.age}`;if(p.city)t+=`, City=${p.city}`;if(p.gender)t+=`, Gender=${p.gender}`;if(p.goal)t+=`, Goal=${p.goal}`;if(p.interests)t+=`, Interests=${p.interests}`;if(p.langStyle)t+=`, Language Style=${p.langStyle}`;if(p.about)t+=`, About: ${p.about}`;if(p.memory)t+=`, Remember: ${p.memory}`;return t+". Use this to personalise.";}
+function setCategory(c){category=c;localStorage.setItem("toolgrid_cat",c);showToast("Category: "+c);closeSidebar();renderChat();}
+function setAIMode(m){aiMode=m;localStorage.setItem("toolgrid_aiMode",m);showToast("AI Mode: "+m);}
+function handleKey2(e){if(e.key==="Enter"){e.preventDefault();sendFromInput2();}}
+function sendFromInput2(){sendMessage();}
+function rateApp(){window.location.href="mailto:aaronjino2018@gmail.com?subject="+encodeURIComponent("⭐ ToolGrid App Rating - 5 Stars!")+"&body="+encodeURIComponent("Hi Aaron, I love ToolGrid! ⭐⭐⭐⭐⭐");showToast("Opening Gmail...");}
+function reportBug(){window.location.href="mailto:aaronjino2018@gmail.com?subject="+encodeURIComponent("🐛 ToolGrid Bug Report")+"&body="+encodeURIComponent("Hi Aaron, Bug: ");showToast("Opening Gmail...");}
+function contactAaron(){window.location.href="mailto:aaronjino2018@gmail.com?subject="+encodeURIComponent("Hi Aaron - ToolGrid")+"&body="+encodeURIComponent("Hi Aaron,");showToast("Opening Gmail...");}
+function shareApp(){let txt="Try ToolGrid Super AI - Made in Kerala by Aaron! Songs, Code, Study, Images, Games - All Free!";if(navigator.share){navigator.share({title:"ToolGrid",text:txt}).catch(()=>{});}else{navigator.clipboard.writeText(txt);showToast("Copied! Share it!");}}
+function detectLanguage(text){if(profile.langStyle==="Manglish")return{name:"Malayalam Manglish"};if(profile.langStyle==="Malayalam")return{name:"Malayalam"};if(profile.langStyle==="English")return{name:"English"};if(profile.langStyle==="Hindi / Hinglish")return{name:"Hindi Hinglish"};if(profile.langStyle==="Mix Malayalam + English")return{name:"Mix Malayalam + English (Manglish)"};if(/[\u0D00-\u0D7F]/.test(text))return{name:"Malayalam"};if(/[\u0900-\u097F]/.test(text))return{name:"Hindi"};let lower=text.toLowerCase();if(lower.includes("ente")||lower.includes("njan")||lower.includes("paattu")||lower.includes("entha"))return{name:"Malayalam (Manglish)"};if(lower.includes("mera")||lower.includes("gaana"))return{name:"Hindi (Hinglish)"};return{name:"English"};}
+function getCategoryPrompt(){let c={auto:"You can do EVERYTHING.",chat:"General Chat.",song:"SONG WRITER - Original song with Title, [Verse 1] with chords [C][G][Am][F], [Chorus], [Verse 2], [Chorus], [Outro], Chords + Strumming.",image:"IMAGE - Help describe best image prompt.",code:"CODING EXPERT - Full working code.",study:"STUDY TEACHER - Explain simple, examples, tables, memory tricks, then 3 quiz.",business:"BUSINESS COACH - Idea, budget, marketing, profit.",writing:"WRITING EXPERT - Captions, essays, letters, bio.",love:"LOVE GURU - Romantic advice.",plan:"PLANNING EXPERT - Timetable, trip plan.",fun:"FUN - Roast lightly, jokes, riddles.",daily:"DAILY HELP - Summarize, Translate, Grammar, Email."};return c[category]||c.auto;}
+function getAIPersonality(){let p={best:"Smartest, most helpful AI.",funny:"SUPER FUNNY.",romantic:"Romantic, sweet.",motivation:"Motivational coach.",study:"Best teacher.",coding:"Senior coder.",business:"Business coach.",friend:"Best friend.",love:"Love Guru."};return p[aiMode]||p.best;}
+function getSystemPrompt(userText){let det=detectLanguage(userText);let isSong=category==="song"||isSongRequest(userText);if(isSong){return `You are Super AI. ${getAIPersonality()} ${getProfileText()} User wants SONG. Reply in ${det.name}. Write original song. Format: Title, [Verse 1] with chords, [Chorus], [Verse 2], [Chorus], [Outro]. Chords + Strumming. Topic: "${userText}"`;}return `You are Super AI. Personality: ${getAIPersonality()} Category: ${getCategoryPrompt()} ${getProfileText()} IMPORTANT: User typed in ${det.name}. You MUST reply in SAME language ${det.name}. User: "${userText}"`;}
+function updateKeyStatus(){let el=document.getElementById("keyStatus");el.textContent=API_KEY?"✅ Key Saved - Ready!":"❌ No Key";el.style.color=API_KEY?"#00ff88":"#ff5555";}
+function saveKey(){API_KEY=document.getElementById("apiKey").value.trim();localStorage.setItem("toolgrid_key",API_KEY);updateKeyStatus();showToast(API_KEY?"AI Activated!":"Key cleared");}
+function showToast(m){let t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2600);}
+function escapeHtml(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function newChat(){activeChatId=Date.now().toString();chats.unshift({id:activeChatId,title:"New Chat",messages:[],fav:false});saveChats();renderHistory();renderChat();closeSidebar();input2.focus();}
+function saveChats(){localStorage.setItem("toolgrid_chats",JSON.stringify(chats));}
+function toggleFav(id,e){if(e)e.stopPropagation();let c=chats.find(x=>x.id===id);c.fav=!c.fav;saveChats();renderHistory();showToast(c.fav?"⭐ Favourite":"Removed");}
+function renderHistory(){let q=(document.getElementById("search").value||"").toLowerCase();let h=document.getElementById("history");h.innerHTML="";let list=chats.filter(c=>c.title.toLowerCase().includes(q));list.sort((a,b)=>(b.fav?1:0)-(a.fav?1:0));if(list.length===0)h.innerHTML='<p style="font-size:15px;color:#888;padding:16px 12px">No chats yet - Start a new chat!</p>';list.forEach(c=>{let d=document.createElement("div");d.className="hist"+(c.id===activeChatId?" active":"");let t=document.createElement("span");t.textContent=c.title;t.onclick=()=>selectChat(c.id);let right=document.createElement("span");right.style.display="flex";right.style.gap="12px";right.style.marginLeft="10px";let del=document.createElement("span");del.textContent="🗑️";del.style.fontSize="14px";del.style.opacity="0.6";del.onclick=(e)=>deleteChat(c.id,e);right.appendChild(del);d.appendChild(t);d.appendChild(right);h.appendChild(d);});}
+function selectChat(id){activeChatId=id;renderChat();renderHistory();closeSidebar();}
+function addBotMessage(text,isSong=false){if(!activeChatId)newChat();let c=chats.find(x=>x.id===activeChatId);c.messages.push({role:"bot",text:text,isSong:isSong,time:"⚡ Now",words:text.split(" ").length});saveChats();renderChat();renderHistory();}
+function renderChat(){
+  let chatDiv=document.getElementById("chat");let c=chats.find(x=>x.id===activeChatId);
+  if(!c||c.messages.length===0){let mot=randomMotivation();chatDiv.innerHTML=`<div class="homeEmpty"><div class="bigLogo">⚡</div><div class="bigText">ToolGrid</div><div class="bigSub">Ask anything - Song, Image, Homework, Games, Tools</div><div class="motivationBox">🔔 <b>Today's Motivation:</b><br>${mot}</div><div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button onclick="openFeatures()" style="padding:10px 16px;border-radius:20px;border:none;background:#fff;color:#000;font-weight:700;cursor:pointer">✨ All Features</button><button onclick="showWeather()" style="padding:10px 16px;border-radius:20px;border:1px solid #333;background:#1a1a1a;color:#fff;cursor:pointer">🌦️ Weather</button><button onclick="featureGames()" style="padding:10px 16px;border-radius:20px;border:1px solid #333;background:#1a1a1a;color:#fff;cursor:pointer">🎮 Games</button></div></div>`;return;}
+  chatDiv.innerHTML=c.messages.map(m=>{
+    if(m.role==="user"){let img=m.image?`<img src="${m.image}">`:"";return `<div class="row user"><div class="bubble">${img}${escapeHtml(m.text)}</div></div>`;}
+    if(m.isImage){return `<div class="row"><div><div class="bubble">Here is your image! 🔥<img class="genImg" src="${m.imageUrl}"><div>${escapeHtml(m.text)}</div></div><div class="actions"><button onclick="downloadImage('${m.imageUrl}')">⬇️ Download</button></div></div></div>`;}
+    if(m.isSong){return `<div class="row"><div><div class="bubble">🎵 <b>Your Song is Ready!</b><br><br>${escapeHtml(m.text)}</div><div class="meta">${m.time||""}</div><div class="actions"><button onclick="copyText(this)">📋 Copy</button><button onclick="downloadSong(this)">⬇️ Download</button></div></div></div>`;}
+    return `<div class="row"><div><div class="bubble">${escapeHtml(m.text)}</div><div class="meta">${m.time||""} • ${m.words||""} words</div><div class="actions"><button onclick="copyText(this)">📋 Copy</button><button onclick="regenerate(this)">🔄 Regenerate</button><button onclick="continueChat(this)">➡️ Continue</button><button onclick="summarizeThis(this)">📝 Summarize</button></div></div></div>`;
+  }).join(""); chatDiv.scrollTop=chatDiv.scrollHeight;
+}
+
+
+
+
+
+    function clearAllChats(){if(!confirm("Delete ALL chats?"))return;chats=[];activeChatId=null;saveChats();renderHistory();renderChat();showToast("All Cleared");}
+function downloadImage(url){let a=document.createElement("a");a.href=url;a.download="toolgrid-image.jpg";a.target="_blank";a.click();showToast("Image opened!");}
+function sendMessageWithText(q){input2.value=q;sendMessage();}
+function deleteChat(id,e){if(e)e.stopPropagation();if(!confirm("Delete?"))return;chats=chats.filter(c=>c.id!==id);if(activeChatId===id)activeChatId=null;saveChats();renderHistory();renderChat();showToast("Deleted");}
+async function copyText(btn){let text=btn.parentElement.parentElement.querySelector(".bubble").innerText;try{await navigator.clipboard.writeText(text);}catch(e){}showToast("Copied");}
+function downloadSong(btn){let text=btn.parentElement.parentElement.querySelector(".bubble").innerText;let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download="toolgrid-song.txt";a.click();showToast("Song Downloaded!");}
+function regenerate(btn){let c=chats.find(x=>x.id===activeChatId);if(!c||c.messages.length<2)return;let lastUser=[...c.messages].reverse().find(m=>m.role==="user");if(lastUser){input2.value=lastUser.text;c.messages.pop();saveChats();sendMessage();}}
+function continueChat(btn){input2.value="Continue and make it longer and better";sendMessage();}
+function summarizeThis(btn){let text=btn.parentElement.parentElement.querySelector(".bubble").innerText;input2.value="Summarize this in 5 short points: "+text.slice(0,800);sendMessage();}
+function exportAll(){let txt="ToolGrid Export\n\nProfile: "+JSON.stringify(profile)+"\n\nNotes: "+JSON.stringify(notes)+"\nToDo: "+JSON.stringify(todos)+"\nMoney: "+JSON.stringify(expenses)+"\n\n"+chats.map(c=>`--- ${c.title} ---\n`+c.messages.map(m=>`${m.role}: ${m.text}`).join("\n")).join("\n\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download="toolgrid-all.txt";a.click();showToast("All Downloaded!");}
+function downloadChatPDF(){let c=chats.find(x=>x.id===activeChatId);if(!c){showToast("Open a chat first!");return;}let html=`<html><head><title>ToolGrid Chat</title></head><body style="font-family:sans-serif;padding:20px"><h1>⚡ ToolGrid Chat - ${escapeHtml(c.title)}</h1><hr>${c.messages.map(m=>`<p><b>${m.role}:</b> ${escapeHtml(m.text)}</p>`).join("")}<p>Made by Aaron - Kerala</p></body></html>`;let w=window.open("");w.document.write(html);w.document.close();w.print();showToast("PDF - Choose Save as PDF!");}
+function shareChatImage(){let c=chats.find(x=>x.id===activeChatId);if(!c){showToast("Open a chat first!");return;}let txt="⚡ ToolGrid - "+c.title+"\n\n"+c.messages.map(m=>m.role+": "+m.text).join("\n\n");if(navigator.share){navigator.share({title:"ToolGrid Chat",text:txt}).catch(()=>{});}else{navigator.clipboard.writeText(txt);showToast("Chat Copied - Share anywhere!");}}
+function toggleSidebar(){document.getElementById("sidebar").classList.toggle("open");document.getElementById("overlay").classList.toggle("show");}
+function closeSidebar(){document.getElementById("sidebar").classList.remove("open");document.getElementById("overlay").classList.remove("show");}
+function handleImage(el){let f=el.files[0];if(!f)return;let r=new FileReader();r.onload=(e)=>{selectedImage=e.target.result;document.getElementById("previewImg").src=selectedImage;document.getElementById("preview").style.display="block";showToast("Image added! Send to scan homework!");};r.readAsDataURL(f);}
+function clearImage(){selectedImage=null;document.getElementById("preview").style.display="none";document.getElementById("fileInput").value="";}
+function isSongRequest(text){let t=text.toLowerCase();return category==="song"||t.includes("sing a song")||t.includes("write a song")||t.includes("make a song")||t.includes("create a song")||t.includes("song for")||t.includes("paattu")||t.includes("gaana")||t.includes("birthday song")||t.includes("love song")||t.includes("sad song");}
+function isImageRequest(text){let t=text.toLowerCase();return category==="image"||t.includes("generate image")||t.includes("create image")||t.includes("make image")||t.includes("draw ")||t.includes("image of")||t.includes("photo of")||t.includes("picture of")||t.startsWith("generate ")||t.includes("image");}
+function extractImagePrompt(text){let p=text.replace(/generate image of/i,"").replace(/create image of/i,"").replace(/make image of/i,"").replace(/generate image/i,"").replace(/create image/i,"").replace(/generate/i,"").replace(/image of/i,"").trim();return p||text;}
+function randomMotivation(){let q=["You are stronger than you think! 💪","Small steps every day = Big success! 🚀","Don't give up - Your time is coming! ✨","Study today, shine tomorrow! 📚","Kerala boy/girl can do anything! ❤️","Dream big, work hard, stay humble! 🔥","One day you will thank yourself for not quitting!"];return q[Math.floor(Math.random()*q.length)];}
+function dailyMotivation(show){let m=randomMotivation();if(show){closeFeatures();addBotMessage("🔔 Daily Motivation:\n\n"+m+"\n\nYou got this, "+profile.name+"! 💪");}return m;}
+async function showWeather(){closeFeatures();addBotMessage("🌦️ Checking Mannarkkad Weather...");try{let r=await fetch("https://wttr.in/Mannarkkad?format=j1");let d=await r.json();let cur=d.current_condition[0];let area=d.nearest_area[0].areaName[0].value;addBotMessage(`🌦️ Weather - ${area}, Kerala\n\n🌡️ Temp: ${cur.temp_C}°C (Feels ${cur.FeelsLikeC}°C)\n☁️ Condition: ${cur.weatherDesc[0].value}\n💧 Humidity: ${cur.humidity}%\n💨 Wind: ${cur.windspeedKmph} km/h\n👁️ Visibility: ${cur.visibility} km\n\n📰 Kerala News: Check 【entity-Mathrubhumi¦canonical_name=Mathrubhumi】 / 【entity-Malayala Manorama¦canonical_name=Malayala Manorama】 for latest!\n\nTip: Stay hydrated! 💧`);}catch(e){addBotMessage("🌦️ Weather - Mannarkkad, Kerala\n\nTypical Kerala weather: 28-32°C, Humid, Chance of rain!\n\nCheck Google Weather for live update!");}}
+function featureHomework(){closeFeatures();addBotMessage("📸 Scan Homework - HOW TO USE:\n\n1. Tap + button below\n2. Take photo of your question / homework\n3. Type: Solve this\n4. AI gives FULL answer + steps!\n\nTry it now! 📚");document.getElementById("fileInput").click();}
+function featureImagePro(){closeFeatures();let style=prompt("Image PRO - Choose style:\n1 = Sticker\n2 = Poster\n3 = Logo\n4 = DP / Profile Pic\n5 = Anime\n\nType 1-5:");let styles={"1":"cute sticker, white background","2":"movie poster, cinematic","3":"minimal logo, professional","4":"beautiful profile picture, aesthetic","5":"anime style, vibrant"};let s=styles[style]||"high quality, detailed";let topic=prompt("What image do you want? Example: Cute cat");if(!topic)return;input2.value="Create image of "+topic+" - "+s;sendMessage();}
+function featureSong(){closeFeatures();setCategory("song");let topic=prompt("🎵 Song Writer - What song?\nExample: Birthday song for Mithila / Sad song");if(!topic)return;input2.value="Write a song about "+topic;sendMessage();}
+function featureGames(){closeFeatures();let g=prompt("🎮 Games - Choose:\n1 = Quiz\n2 = Riddle\n3 = Truth\n4 = Dare\n\nType 1-4:");if(g==="1"){let qs=[["What is capital of Kerala?","Thiruvananthapuram"],["2+2 x 3 = ?","8"],["Who wrote National Anthem?","Rabindranath Tagore"]];let q=qs[Math.floor(Math.random()*qs.length)];addBotMessage("🎮 QUIZ!\n\nQ: "+q[0]+"\n\nReply your answer! (Answer: "+q[1]+")");}else if(g==="2"){let r=["I speak without mouth, hear without ears. What am I? (Echo)","What has keys but can't open locks? (Piano)","What runs but never walks? (Water)"];addBotMessage("🧩 RIDDLE:\n\n"+r[Math.floor(Math.random()*r.length)]);}else if(g==="3"){addBotMessage("😳 TRUTH:\n\nWhat is your biggest crush secret? Tell me! 😂");}else{addBotMessage("😈 DARE:\n\nSend 'I love ToolGrid' to your best friend right now! 😂");}}
+function featureRoast(){closeFeatures();let name=prompt("🔥 Roast Mode - Whose name to roast?");if(!name)return;let roasts=[`${name} - Your WiFi is faster than your brain! 😂`,`${name} - You are like a software update, nobody asked for you! 🤣`,`${name} - Your face is like homework, nobody wants to see it! 😆`,`${name} - You are proof that even Google can't find everything! 😂`];addBotMessage("🔥 ROAST FOR "+name.toUpperCase()+":\n\n"+roasts[Math.floor(Math.random()*roasts.length)]+"\n\nJust for fun! ❤️ Send to friend!");}
+function featureLove(){closeFeatures();let a=prompt("❤️ Love Calculator - Your Name:");if(!a)return;let b=prompt("Crush Name:");if(!b)return;let score=(a.length*7+b.length*11)%101;let msg=score>80?"PERFECT MATCH! 💍 Married soon!":score>60?"Good Match! 💕 Try talking!":score>40?"Friend zone? 😅 Try harder!":"Just friends! 😂";addBotMessage(`❤️ LOVE CALCULATOR\n\n${a} + ${b} = ${score}% ❤️\n\n${msg}\n\nJust for fun!`);}
+function featureBirthday(){closeFeatures();let name=prompt("🎂 Birthday - Friend Name:");if(!name)return;let date=prompt("Birthday Date? Example: 15 Dec");if(date){birthdays.push({name:name,date:date});localStorage.setItem("toolgrid_birthdays",JSON.stringify(birthdays));}addBotMessage(`🎂 Birthday Saved!\n\n${name} - ${date||""}\n\n🎵 Birthday Song for ${name}:\nHappy Birthday ${name}! Today is your day, smile and shine, ToolGrid wishes you - cake, love, fun all the time! 🎉`);}
+function featureStatus(){closeFeatures();let topic=prompt("📱 Status Maker - Topic? Example: Attitude / Sad / Love");if(!topic)return;input2.value="Write 10 cool Instagram captions / WhatsApp status for "+topic+" - Mix Malayalam + English, funny + attitude";sendMessage();}
+function featureNotes(){closeFeatures();let list=notes.map((n,i)=>`${i+1}. ${n}`).join("\n")||"No notes yet";let n=prompt("📝 NOTES + TO-DO\n\nYour Notes:\n"+list+"\n\n---\nTo-Do: "+todos.join(", ")+"\n\nType new note OR To-Do (or Cancel):");if(n){if(n.toLowerCase().startsWith("todo:")){todos.push(n.replace("todo:","").trim());localStorage.setItem("toolgrid_todos",JSON.stringify(todos));}else{notes.push(n);localStorage.setItem("toolgrid_notes",JSON.stringify(notes));}addBotMessage("📝 Saved!\n\nNotes: "+notes.join(" | ")+"\nTo-Do: "+todos.join(" | "));showToast("Note Saved!");}}
+function featureMoney(){closeFeatures();let total=expenses.reduce((a,b)=>a+b.amount,0);let item=prompt(`💰 Money Tracker\n\nToday Total Spent: ₹${total}\n\nWhat did you spend on? Example: Chai 20`);if(!item)return;let amt=parseInt(item.replace(/[^0-9]/g,""))||0;expenses.push({item:item,amount:amt,date:new Date().toLocaleDateString()});localStorage.setItem("toolgrid_money",JSON.stringify(expenses));let newTotal=expenses.reduce((a,b)=>a+b.amount,0);addBotMessage(`💰 Money Saved!\n\nSpent: ${item}\nToday Total: ₹${newTotal}\n\nAll: ${expenses.map(e=>e.item+" ₹"+e.amount).join(", ")}`);}
+function featureTranslate(){closeFeatures();let txt=prompt("🗣️ Translate - Type text:");if(!txt)return;let lang=prompt("To which? Type: Malayalam / English / Hindi / Manglish");input2.value=`Translate this to ${lang||"Malayalam"}: ${txt}`;sendMessage();}
+function featureDiary(){closeFeatures();let d=prompt("🔐 Secret Diary - Write today diary (saved only in your phone):\n\nOld: "+diary.slice(-200));if(d!==null){diary=d;localStorage.setItem("toolgrid_diary",d);addBotMessage("🔐 Diary Saved! Only you can see it. ❤️");}}
+function featureHoroscope(){closeFeatures();let colors=["Red","Blue","Green","Yellow","Pink","White"];let nums=[3,5,7,9,11];addBotMessage(`🔮 Horoscope for ${profile.name} - Today:\n\n🍀 Lucky Colour: ${colors[Math.floor(Math.random()*colors.length)]}\n🔢 Lucky Number: ${nums[Math.floor(Math.random()*nums.length)]}\n⭐ Mood: Happy & Lucky!\n💡 Tip: Smile more, good things coming!\n\nJust for fun! ✨`);}
+function featurePassword(){closeFeatures();let chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$";let pass="";for(let i=0;i<12;i++)pass+=chars[Math.floor(Math.random()*chars.length)];addBotMessage("🔑 Strong Password:\n\n"+pass+"\n\nCopy & use it! Don't share!");navigator.clipboard.writeText(pass).catch(()=>{});}
+function featureQR(){closeFeatures();let txt=prompt("⬛ QR Maker - Type text / link:");if(!txt)return;let url=`https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(txt)}`;addBotMessage("⬛ QR Code Created for: "+txt);let c=chats.find(x=>x.id===activeChatId);c.messages.push({role:"bot",text:"Your QR Code!",imageUrl:url,isImage:true});saveChats();renderChat();}
+function featureCalculator(){closeFeatures();let expr=prompt("🧮 Calculator - Type maths: Example: 25*4+10");if(!expr)return;try{let res=eval(expr.replace(/[^0-9+\-*/(). ]/g,""));addBotMessage(`🧮 Calculator\n\n${expr} = ${res}`);}catch(e){addBotMessage("Maths error! Try like 25*4");}}
+async function sendMessage(){
+  let text=(input2.value||"").trim();if(!text&&!selectedImage)return;
+  if(!API_KEY && !isImageRequest(text)){showToast("Paste Groq Key first!");toggleSidebar();return;}
+  if(!activeChatId)newChat();
+  let c=chats.find(x=>x.id===activeChatId);if(c.messages.length===0)c.title=(text||"Chat").slice(0,35);
+  let imgToSend=selectedImage;let startTime=Date.now();
+  c.messages.push({role:"user",text:text||"Describe this image",image:imgToSend});
+  input2.value="";renderChat();renderHistory();saveChats();clearImage();
+  let chatDiv=document.getElementById("chat");
+  chatDiv.innerHTML+=`<div class="row" id="typingRow"><div class="bubble"><div class="typing"><i></i><i></i><i></i></div></div></div>`;chatDiv.scrollTop=chatDiv.scrollHeight;
+  if(isImageRequest(text)&&!imgToSend){
+    let prompt=extractImagePrompt(text);
+    let imageUrl=`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt+", high quality, detailed, cinematic, 4k")}?width=1024&height=1024&seed=${Math.floor(Math.random()*100000)}&nologo=true`;
+    let img=new Image();img.onload=()=>{document.getElementById("typingRow")?.remove();c.messages.push({role:"bot",text:`Done! I created an image for ${prompt}`,imageUrl:imageUrl,isImage:true});saveChats();renderChat();};
+    img.onerror=()=>{document.getElementById("typingRow")?.remove();c.messages.push({role:"bot",text:"Image failed, try again"});saveChats();renderChat();};
+    img.src=imageUrl;return;
+  }
+  if(!API_KEY){document.getElementById("typingRow")?.remove();c.messages.push({role:"bot",text:"Paste Groq Key for Text AI. Image works without key."});saveChats();renderChat();return;}
+  let models=["llama-3.1-8b-instant","openai/gpt-oss-20b","meta-llama/llama-4-scout-17b-16e-instruct"];
+  let ans=null,lastError=""; let isSong=isSongRequest(text);
+  for(let modelName of models){
+    try{
+      let userContent=imgToSend?[{type:"text",text:text||"Describe this image"},{type:"image_url",image_url:{url:imgToSend}}]:text;
+      let res=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+API_KEY},body:JSON.stringify({model:modelName,messages:[{role:"system",content:getSystemPrompt(text)},{role:"user",content:userContent}],temperature:0.8})});
+      let data=await res.json();if(data.error)throw new Error(data.error.message);ans=data.choices[0].message.content;break;
+    }catch(err){lastError=err.message;continue;}
+  }
+  document.getElementById("typingRow")?.remove();
+  let secs=((Date.now()-startTime)/1000).toFixed(1);
+  if(ans){ c.messages.push({role:"bot",text:ans,isSong:isSong,time:`⚡ ${secs}s`,words:ans.split(" ").length}); }else{c.messages.push({role:"bot",text:"Error: "+lastError});}
+  saveChats();renderChat();
+}
+function loadChats(){renderHistory();renderChat();}
+loadChats();
+</script>
+<div id="installBanner" style="display:none;position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:14px 18px;border-radius:16px;z-index:99999;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);width:90%;max-width:360px">
+<b>📲 Download ToolGrid App!</b><br>
+<span style="font-size:12px;color:#555">Install for faster, full-screen experience!</span><br>
+<button id="installBtn" style="margin-top:10px;padding:11px 20px;border:none;border-radius:12px;background:#000;color:#fff;font-weight:800;cursor:pointer;width:100%">⬇️ INSTALL APP NOW</button>
+<button onclick="document.getElementById('installBanner').style.display='none'" style="margin-top:6px;background:none;border:none;color:#888;cursor:pointer;font-size:12px">Later</button>
+</div>
+<script>
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBanner').style.display='block';});
+document.getElementById('installBtn').onclick=async()=>{
+ if(deferredPrompt){deferredPrompt.prompt();let r=await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById('installBanner').style.display='none';}
+ else{alert("To Install:\n\nAndroid: Tap 3 dots in Chrome -> Install App\n\niPhone: Tap Share -> Add to Home Screen");document.getElementById('installBanner').style.display='none';}
+};
+setTimeout(()=>{if(!deferredPrompt)document.getElementById('installBanner').style.display='block';},3000);
+</script>
+</body>
+</html>
