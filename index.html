@@ -346,7 +346,12 @@ let alreadyClosed = dismissedRecently;
     banner.style.display = 'block';
   });
   // If no install prompt in 3 sec, DON'T force show. Just keep hidden.
-  }
+  // If Chrome doesn't give prompt in 3 sec, force show anyway
+  setTimeout(() => {
+    if (!isInstalled && !isApp && !alreadyClosed) {
+      banner.style.display = 'block';
+    }
+  }, 3000);
 
   document.getElementById('installBtn').onclick = async () => {
   banner.style.display = 'none';
@@ -371,4 +376,3 @@ document.getElementById('laterBtn').onclick = () => {
 </script>
 </body>
 </html>
-  
