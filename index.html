@@ -323,24 +323,54 @@ loadChats();
 <b>📲 Download ToolGrid App!</b><br>
 <span style="font-size:12px;color:#555">Install for faster, full-screen experience!</span><br>
 <button id="installBtn" style="margin-top:10px;padding:11px 20px;border:none;border-radius:12px;background:#000;color:#fff;font-weight:800;cursor:pointer;width:100%">⬇️ INSTALL APP NOW</button>
-<button onclick="document.getElementById('installBanner').style.display='none'" style="margin-top:6px;background:none;border:none;color:#888;cursor:pointer;font-size:12px">Later</button>
+<button id="laterBtn" style="margin-top:6px;background:none;border:none;color:#888;cursor:pointer;font-size:12px">Later</button>
 </div>
 <script>
-let deferredPrompt=null;
-window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBanner').style.display='block';});
-document.getElementById('installBtn').onclick=async()=>{
- if(deferredPrompt){deferredPrompt.prompt();let r=await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById('installBanner').style.display='none';}
- else{alert("To Install:\n\nAndroid: Tap 3 dots in Chrome -> Install App\n\niPhone: Tap Share -> Add to Home Screen");document.getElementById('installBanner').style.display='none';}
-};
-setTimeout(()=>{if(!deferredPrompt)document.getElementById('installBanner').style.display='block';},3000);
-</script>
-  <script>
-if(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone || localStorage.getItem('appInstalled')==='yes'){
-  document.getElementById('installBanner').style.display='none';
+let deferredPrompt = null;
+let banner = document.getElementById('installBanner');
+
+// CHECK: Already installed or already closed?
+let isInstalled = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+let alreadyClosed = localStorage.getItem('toolgrid_popup_closed') === 'yes';
+let isApp = localStorage.getItem('appInstalled') === 'yes';
+
+if (isInstalled || isApp || alreadyClosed) {
+  banner.style.display = 'none';
+} else {
+  // Only show if browser says install is possible
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    banner.style.display = 'block';
+  });
+  // If no install prompt in 3 sec, DON'T force show. Just keep hidden.
 }
-window.addEventListener('appinstalled', ()=>{
-  localStorage.setItem('appInstalled','yes');
-  document.getElementById('installBanner').style.display='none';
+
+document.getElementById('installBtn').onclick = async () => {
+  localStorage.setItem('toolgrid_popup_closed', 'yes');
+  banner.style.display = 'none';
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    let r = await deferredPrompt.userChoice;
+    if (r.outcome === 'accepted') {
+      localStorage.setItem('appInstalled', 'yes');
+    }
+    deferredPrompt = null;
+  } else {
+    alert("To Install:\n\nAndroid: Tap 3 dots in Chrome -> Install App\n\niPhone: Tap Share -> Add to Home Screen");
+  }
+};
+
+// Later button - REMEMBER it
+document.getElementById('laterBtn').onclick = () => {
+  banner.style.display = 'none';
+  localStorage.setItem('toolgrid_popup_closed', 'yes');
+};
+
+window.addEventListener('appinstalled', () => {
+  localStorage.setItem('appInstalled', 'yes');
+  localStorage.setItem('toolgrid_popup_closed', 'yes');
+  banner.style.display = 'none';
 });
 </script>
 </body>
