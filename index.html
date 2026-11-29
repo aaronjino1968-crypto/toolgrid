@@ -290,7 +290,7 @@ async function sendMessage(){
   if(!activeChatId)newChat();
   let c=chats.find(x=>x.id===activeChatId);if(c.messages.length===0)c.title=(text||"Chat").slice(0,35);
   let imgToSend=selectedImage;let startTime=Date.now();
-  c.messages.push({role:"user",text:text||"Describe this image",image:imgToSend});
+  c.messages.push({role:"user",text:text||"Describe this image",image:imgToSend}) ty;
   input2.value="";renderChat();renderHistory();saveChats();clearImage();
   let chatDiv=document.getElementById("chat");
   chatDiv.innerHTML+=`<div class="row" id="typingRow"><div class="bubble"><div class="typing"><i></i><i></i><i></i></div></div></div>`;chatDiv.scrollTop=chatDiv.scrollHeight;
@@ -331,10 +331,12 @@ let banner = document.getElementById('installBanner');
 
 // CHECK: Already installed or already closed?
 let isInstalled = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-let alreadyClosed = localStorage.getItem('toolgrid_popup_closed') === 'yes';
 let isApp = localStorage.getItem('appInstalled') === 'yes';
+let closedTime = localStorage.getItem('toolgrid_popup_closed');
+let dismissedRecently = closedTime && (Date.now() - closedTime < 24*60*60*1000);
+let alreadyClosed = dismissedRecently;
 
-if (isInstalled || isApp || alreadyClosed) {
+  if (isInstalled || isApp || alreadyClosed) {
   banner.style.display = 'none';
 } else {
   // Only show if browser says install is possible
@@ -344,10 +346,9 @@ if (isInstalled || isApp || alreadyClosed) {
     banner.style.display = 'block';
   });
   // If no install prompt in 3 sec, DON'T force show. Just keep hidden.
-}
+  }
 
-document.getElementById('installBtn').onclick = async () => {
-  localStorage.setItem('toolgrid_popup_closed', 'yes');
+  document.getElementById('installBtn').onclick = async () => {
   banner.style.display = 'none';
   if (deferredPrompt) {
     deferredPrompt.prompt();
@@ -359,19 +360,15 @@ document.getElementById('installBtn').onclick = async () => {
   } else {
     alert("To Install:\n\nAndroid: Tap 3 dots in Chrome -> Install App\n\niPhone: Tap Share -> Add to Home Screen");
   }
-};
-
-// Later button - REMEMBER it
+};// Later button - REMEMBER only for 1 day
 document.getElementById('laterBtn').onclick = () => {
   banner.style.display = 'none';
-  localStorage.setItem('toolgrid_popup_closed', 'yes');
-};
-
-window.addEventListener('appinstalled', () => {
+  localStorage.setItem('toolgrid_popup_closed', Date.now());
+};window.addEventListener('appinstalled', () => {
   localStorage.setItem('appInstalled', 'yes');
-  localStorage.setItem('toolgrid_popup_closed', 'yes');
   banner.style.display = 'none';
 });
 </script>
 </body>
 </html>
+  
