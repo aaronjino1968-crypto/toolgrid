@@ -334,5 +334,14 @@ document.getElementById('installBtn').onclick=async()=>{
 };
 setTimeout(()=>{if(!deferredPrompt)document.getElementById('installBanner').style.display='block';},3000);
 </script>
+  <script>
+if(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone || localStorage.getItem('appInstalled')==='yes'){
+  document.getElementById('installBanner').style.display='none';
+}
+window.addEventListener('appinstalled', ()=>{
+  localStorage.setItem('appInstalled','yes');
+  document.getElementById('installBanner').style.display='none';
+});
+</script>
 </body>
 </html>
