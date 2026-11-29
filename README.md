@@ -1,26 +1,21 @@
-# 🔥 ToolGrid - All Tools in One App!
+# 🔥 ToolGrid
 
-Made by Aaron from Kerala ❤️
+All tools in one app.
 
-## 👇 Download FREE App:
-https://aaronjino1968-crypto.github.io/toolgrid/
+Live App: https://aaronjino1968-crypto.github.io/toolgrid/
 
-Open Link in Chrome -> Tap Install App -> Done!
-
-## ✨ Features:
-- 🎵 Song Writer & Music
-- 🤖 AI Chat - Ask Anything
+## Features
+- 🎵 Song Writer
+- 🤖 AI Chat
 - 📚 Homework Help
 - 🎮 Games, Quiz, Riddles
-- 💖 Love Calculator
-- 🧮 Calculator, QR Maker, Password Maker
+- 💘 Love Calculator
+- 🧮 Calculator, QR Maker, Password Generator
 - 🌦️ Mannarkkad Weather
-- And 20+ More Tools!
+- 💰 Money Tracker, Diary, and more
 
-## 🚀 How To Use:
-1. Open App
-2. Tap Menu
-3. Choose Any Tool
-4. Enjoy!
+## Install
+1. Open the link in Chrome
+2. Tap Install App / Add to Home Screen
 
-Made with ❤️ by Aaron
+Made by Aaron
